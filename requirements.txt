@@ -1,0 +1,7 @@
+# LLM Adapter 依赖
+# 基础依赖 - litellm 统一封装 OpenAI / Anthropic / Azure / Bedrock 等
+litellm>=1.40.0
+
+# 可选：显式安装特定提供商 SDK (litellm 会自动处理，显式安装可确保最新版本)
+# openai>=1.30.0
+# anthropic>=0.25.0

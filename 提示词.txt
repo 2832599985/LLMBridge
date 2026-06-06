@@ -1,0 +1,37 @@
+角色：你是一个精通 Python 模块化设计、大模型 SDK 封装的资深全栈架构师。
+
+任务说明：
+我正在写不同的 Python 项目，经常遇到需要切换或同时使用 OpenAI 和 Anthropic (Claude) 的场景。我不希望部署独立的网关服务（如 Docker 或独立的 Proxy 进程），而是希望写一个【轻量级的 Python 独立模块/工具类】。别的项目需要时，直接 import 这个模块即可调用。为了保证这个模块具备“免维护、自动更新协议”的能力，请基于 `litellm` 的 Python SDK 核心库来封装。
+
+【🚨 核心联网强制要求 🚨】
+在开始编写代码前，你必须严格去以下官方文档地址进行实时检索，确保掌握 2026 年最新的 API 结构与调用规范，绝不允许盲猜或使用过期知识：
+
+1. Anthropic 官方文档：
+   - 根地址：https://docs.anthropic.com/
+   - 重点查阅其最新的 API Reference（特别是 messages 接口、system 参数规范、Tool Use 工具调用以及流式返回的 SSE 事件结构）。
+2. OpenAI 官方文档：
+   - 根地址：https://platform.openai.com/docs/api-reference
+   - 重点查阅 Chat Completions (/v1/chat/completions) 接口的最新入参（如 response_format 等）与出参 JSON 结构。
+3. LiteLLM 官方文档：
+   - 根地址：https://docs.litellm.ai/docs/
+   - 重点查阅其作为 Python Library 的使用方法（Completion / Acompletion），确认其异步迭代器（AsyncIterator）如何完美对齐 OpenAI 流式 Chunk 的最新写法。
+
+根据上述官方最新文档的调研结果，请为我编写一个干净、健壮的 Python 模块代码（例如命名为 `llm_adapter.py`）：
+
+1. 【模块核心类设计】：
+   - 创建一个 `LLMAdapter` 类，初始化时支持传入 api_key 和 base_url（如果需要走代理）。
+   - 实现一个统一的异步核心方法：`async def chat_completion(self, model: str, messages: list, stream: bool = False, **kwargs)`。
+   - 输入参数（`messages` 列表、`temperature` 等）完全遵循标准的 OpenAI 格式。
+   - 方法内部利用 litellm 自动识别模型前缀（如 `gpt-4o` 或 `claude-3-5-sonnet`），自动处理底层的协议转换和格式对齐。
+
+2. 【双模式输出对齐】：
+   - 当 `stream=False` 时，返回一个完全对齐 OpenAI 结构的标准字典（包含 choices, message, content, usage 等）。
+   - 当 `stream=True` 时，返回一个异步生成器（AsyncGenerator），每次 `yield` 出来的 Chunk 结构必须完全等同于 OpenAI 的流式 Chunk 结构。
+
+3. 【模块依赖与更新说明】：
+   - 告诉我如何在其他项目的 `requirements.txt` 中配置，以便能让这个模块通过自动升级底层依赖（`pip install --upgrade litellm`）来实现“接口协议的自动更新”。
+
+4. 【使用示例】：
+   - 提供一个简单的其他项目调用该模块的 `main.py` 示例，展示如何 import 并分别流式/非流式地调用 GPT 和 Claude。
+
+请先列出你从我提供的官方 URL 中查阅到的关键最新信息（如最新模型、标头或方法变更），然后直接给出优雅、生产可用的 Python 模块代码。
